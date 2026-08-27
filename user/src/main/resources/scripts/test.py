@@ -7,6 +7,10 @@ URL = "http://localhost:8081/api/users/list"  # Reemplaza con tu URL local
 CONCURRENCY = 10  # Número de peticiones simultáneas en paralelo
 DURATION_SECONDS = 10  # Tiempo total de la prueba
 
+# Credenciales de Spring Security obtenidas del log
+USER = "user"
+PASSWORD = "9eb4b2d0-5250-4892-98ad-39b115f11055"
+
 
 async def fetch(session, url, stats):
     start_time = time.perf_counter()
@@ -36,7 +40,11 @@ async def run_benchmark():
         f"⏱️  Duración: {DURATION_SECONDS}s | Concurrencia (Workers): {CONCURRENCY}\n"
     )
 
-    async with aiohttp.ClientSession() as session:
+    # Creamos el objeto de autenticación básica
+    auth = aiohttp.BasicAuth(USER, PASSWORD)
+
+    # Le pasamos las credenciales a la sesión global
+    async with aiohttp.ClientSession(auth=auth) as session:
         end_time = time.perf_counter() + DURATION_SECONDS
         # Lanza workers concurrentes en paralelo
         tasks = [
